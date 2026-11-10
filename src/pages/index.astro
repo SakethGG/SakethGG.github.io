@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { publications } from '../data/publications';
+import { gallery } from '../data/gallery';
 
 const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -9,6 +10,8 @@ const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort(
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
+const workbench = gallery.filter((g) => g.featured && !g.video).slice(0, 6);
+
 const latestNote = notes[0];
 const latestProject = projects[0];
 
@@ -49,6 +52,20 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
     </div>
   </section>
 
+  {workbench.length > 0 && (
+    <section class="workbench">
+      <h2 class="doorway-title mono">On the workbench</h2>
+      <a class="plain wb-grid" href="/gallery/" aria-label="Open the gallery">
+        {workbench.map((g) => (
+          <img src={g.src} alt={g.caption} title={g.caption} loading="lazy" />
+        ))}
+      </a>
+      <a class="plain more mono" href="/gallery/">
+        See all {gallery.length} photos &amp; clips &rarr;
+      </a>
+    </section>
+  )}
+
   <section class="pubs">
     <h2 class="doorway-title mono">Publications</h2>
     <ul class="pub-list">
@@ -71,6 +88,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
 
   <nav class="jump" aria-label="Sections">
     <a class="plain" href="/projects/">Projects &amp; Research</a>
+    <a class="plain" href="/gallery/">Gallery</a>
     <a class="plain" href="/notes/">Notes</a>
     <a class="plain" href="/essays/">Essays</a>
     <a class="plain" href="/about/">About &amp; Now</a>
@@ -112,6 +130,38 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
     color: var(--muted);
     max-width: 38rem;
   }
+  .workbench {
+    margin-bottom: 3rem;
+  }
+  .wb-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+  .wb-grid img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    transition: opacity 0.15s ease;
+  }
+  .wb-grid:hover img {
+    opacity: 0.85;
+  }
+  .wb-grid img:hover {
+    opacity: 1;
+  }
+  .more {
+    display: inline-block;
+    margin-top: 0.8rem;
+    font-size: 0.82rem;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+  .more:hover {
+    color: var(--accent);
+  }
   .doorway-title {
     font-size: 0.8rem;
     text-transform: uppercase;
@@ -124,6 +174,10 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
     gap: 1rem;
     margin-bottom: 3rem;
+  }
+  .door,
+  .wb-grid {
+    text-decoration: none;
   }
   .door {
     border: 1px solid var(--border);
