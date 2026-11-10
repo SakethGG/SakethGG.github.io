@@ -122,6 +122,24 @@ export const gallery: GalleryItem[] = [
     video: true,
   },
   {
+    src: p('compact', 'sspg-actuator.png'),
+    caption: 'Parametric SSPG actuator in Onshape, driven by COMPAct’s gearbox optimizer',
+    kind: 'cad',
+    project: 'compact',
+  },
+  {
+    src: p('compact', 'wpg-actuator.png'),
+    caption: 'Parametric Wolfrom (WPG) actuator in Onshape for COMPAct',
+    kind: 'cad',
+    project: 'compact',
+  },
+  {
+    src: p('compact', 'dspg-actuator.png'),
+    caption: 'Parametric double-stage (DSPG) actuator in Onshape for COMPAct',
+    kind: 'cad',
+    project: 'compact',
+  },
+  {
     src: p('mini-cheetah-actuator', 'isometric_view.png'),
     caption: 'Mini Cheetah actuator replica, isometric view',
     kind: 'cad',

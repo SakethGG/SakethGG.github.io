@@ -69,6 +69,34 @@ video {
   margin: 1.75em 0;
 }
 
+/* A row of related images in a write-up (stacks on narrow screens). */
+.figure-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+  margin: 1.75em 0 0.5em;
+}
+.figure-row figure {
+  margin: 0;
+}
+.figure-row img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.figure-row figcaption {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.4rem;
+}
+.figure-note {
+  font-size: 0.9rem;
+  color: var(--muted);
+  text-align: center;
+}
+
 /* Plain sans-serif heading, for spots where the display serif feels too heavy. */
 .simple-heading {
   font-family: var(--font-body);
