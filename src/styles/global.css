@@ -64,6 +64,11 @@ video {
   display: block;
 }
 
+/* Videos sit directly in write-ups (not inside a <p>), so give them their own breathing room. */
+.prose-body video {
+  margin: 1.75em 0;
+}
+
 ::selection {
   background: var(--selection);
 }
