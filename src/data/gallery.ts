@@ -140,6 +140,26 @@ export const gallery: GalleryItem[] = [
     project: 'compact',
   },
   {
+    src: p('digital-twin-manipulator', 'ur5-digital-twin.mp4'),
+    caption: 'UR5 digital twin: the Simulink models, then the arm following its waypoints in Simscape',
+    kind: 'sim',
+    project: 'digital-twin-manipulator',
+    video: true,
+  },
+  {
+    src: p('cycloidal-drive-design', 'iisc-exploded.mp4'),
+    caption: 'Cycloidal drive, exploded: cycloid discs, eccentric cam, output pins and bearings',
+    kind: 'cad',
+    project: 'cycloidal-drive-design',
+    video: true,
+  },
+  {
+    src: p('cycloidal-drive-design', 'cover.jpg'),
+    caption: 'Cycloidal drive (IISc version): twin cycloid discs over the output pins',
+    kind: 'cad',
+    project: 'cycloidal-drive-design',
+  },
+  {
     src: p('mini-cheetah-actuator', 'isometric_view.png'),
     caption: 'Mini Cheetah actuator replica, isometric view',
     kind: 'cad',

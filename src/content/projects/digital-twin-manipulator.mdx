@@ -5,6 +5,7 @@ status: shipped
 summary: "A MATLAB/Simulink digital twin of the Universal Robots UR5: kinematics, dynamics, LuGre friction, and trajectory generation, built to validate motion offline before touching real hardware."
 tags: ["manipulators", "digital-twin", "matlab", "simulation"]
 date: 2025-02-06
+cover: "/images/projects/digital-twin-manipulator/cover.jpg"
 links:
   - { label: "GitHub", url: "https://github.com/SakethGG/Digital-Twin-Manipulator" }
 ---
@@ -12,6 +13,10 @@ links:
 A MATLAB/Simulink digital twin of the UR5 six-DOF manipulator, covering forward and inverse
 kinematics, rigid-body dynamics, LuGre friction modelling, trajectory generation through Cartesian
 waypoints, and 3D animation of the resulting motion.
+
+<video src="/images/projects/digital-twin-manipulator/ur5-digital-twin.mp4#t=0.1" controls muted playsinline preload="metadata" style="max-width: 100%; border-radius: 8px;"></video>
+
+The recording walks through the Simulink models (kinematics, then computed-torque control) and then the UR5 in Simscape's Mechanics Explorer following the planned Cartesian waypoints.
 
 The goal was a simulation model faithful enough to be used for offline trajectory validation,
 controller tuning, and torque/friction analysis before running anything on the real arm: kinematics
