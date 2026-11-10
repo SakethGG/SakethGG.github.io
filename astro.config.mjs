@@ -10,6 +10,10 @@ import rehypeKatex from 'rehype-katex';
 export default defineConfig({
   site: 'https://sakethgg.github.io',
   integrations: [mdx(), sitemap()],
+  // The archive was folded into the main projects index; keep old links working.
+  redirects: {
+    '/projects/archive': '/projects/',
+  },
   markdown: {
     remarkPlugins: [remarkMath],
     rehypePlugins: [rehypeKatex],

@@ -14,19 +14,14 @@ const { entry } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
 
-const categoryLabel = {
-  current: 'Current Research',
-  side: 'Side Project',
-  archive: 'Archive',
-}[data.category];
-
-const statusLabel = data.status === 'shipped' ? 'completed' : data.status;
+const kindLabel = { research: 'Research', hardware: 'Hardware', software: 'Software' }[data.kind];
+const statusLabel = { active: 'ongoing', shipped: 'completed', paused: 'paused', archived: 'archived' }[data.status];
 ---
 
 <ProseLayout
   title={data.title}
   description={data.summary}
-  eyebrow={`${categoryLabel} · ${statusLabel}`}
+  eyebrow={`${kindLabel} · ${statusLabel}`}
   date={data.date}
   updated={data.updated}
   tags={data.tags}

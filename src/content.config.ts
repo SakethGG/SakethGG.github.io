@@ -1,13 +1,15 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-// Projects & Research: category splits Current Research / Side Projects / Archive
+// Projects & Research: one index grouped by year. `kind` drives the filter chips,
+// `status` the label, and `featured: true` puts a project in the Selected row.
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/projects' }),
   schema: () =>
     z.object({
       title: z.string(),
-      category: z.enum(['current', 'side', 'archive']),
+      kind: z.enum(['research', 'hardware', 'software']),
+      featured: z.boolean().default(false),
       status: z.enum(['active', 'paused', 'shipped', 'archived']),
       summary: z.string(),
       tags: z.array(z.string()).default([]),
