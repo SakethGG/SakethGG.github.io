@@ -2,49 +2,23 @@
 title: "Co-design Framework for Legged Robots"
 category: current
 status: active
-summary: "Bilevel co-design of actuators and controllers for legged robots: optimizing link lengths against a torque/tracking cost through a differentiable inner-loop controller."
-tags: ["co-design", "legged-robots", "optimization", "control"]
+summary: "Searching a legged robot's body, its actuators, and its controller together with CMA-ES, scoring every design by making it walk in MuJoCo. Tested on a biped and a quadruped."
+tags: ["co-design", "legged-robots", "optimization", "control", "cma-es", "mpc"]
 date: 2026-06-25
+updated: 2026-11-09
 cover: "/images/projects/codesign-framework-for-legged-robots/cover.jpg"
 links:
-  - { label: "GitHub", url: "https://github.com/SakethGG/Codesign-framework-for-legged-robots" }
+  - { label: "GitHub", url: "https://github.com/SakethGG/Co-Design-Optimization-using-CMA-ES" }
 ---
 
+<video src="/images/projects/codesign-framework-for-legged-robots/codesign-video.mp4#t=0.1" controls muted playsinline preload="metadata" style="max-width: 100%; border-radius: 8px;"></video>
 
-Track 1: 
+Most legged robots are designed one piece at a time. You pick the link lengths, put the same motor at every joint, and then tune the controller afterwards to make it walk. But the body, the actuators and the controller all depend on each other, so fixing them one by one leaves a lot on the table. In this project I search all three together. I wrote a parametric builder that takes a handful of numbers (trunk size, thigh, shank and foot lengths, knee belt ratio, and one actuator per joint picked from a catalogue of 34 commercial actuators) and turns them into a MuJoCo model with the right mass, inertia and torque–speed limits. A convex MPC controller then makes each design stand, walk forward, sideways and turn, and I score it on how well it tracks the commanded velocity and posture, how heavy it is, and how much energy it uses. CMA-ES sits on the outside: it samples a batch of designs, keeps the good ones and shifts its search toward them, generation after generation. For the biped I go one step further and give every design its own controller, tuned by a second CMA-ES inside the loop, so a good body doesn't lose just because the gains were wrong for it.
 
-CMA-ES (Covariance Matrix Adaptation Evolution Strategy) is a derivative-free stochastic optimizer
-for continuous, non-convex, and potentially noisy objective functions, well suited to expensive
-black-box problems where gradients are unavailable, unreliable, or hard to compute. It works by
-maintaining a multivariate Gaussian search distribution and adapting it generation over generation:
+![The co-design loop: an outer CMA-ES samples designs, the builder turns them into MuJoCo models, and each one is scored by walking it with convex MPC](/images/projects/codesign-framework-for-legged-robots/framework.png)
 
-- **Sample:** candidate solutions are drawn from a Gaussian parameterized by a mean vector, a
-  global step size, and a covariance matrix.
-- **Evaluate & select:** each candidate is scored against the objective function, and the
-  highest-performing ones are used to update the distribution mean.
-- **Adapt the covariance:** the covariance matrix learns the scaling and correlations between
-  optimization variables, effectively capturing the local geometry of the search landscape.
-- **Adapt the step size:** a separate mechanism controls the overall exploration radius, balancing
-  global exploration against local refinement.
+I ran this on two robots, a TRON1-like biped and a quadruped that starts with Unitree A1 motors at every joint. On the quadruped the search improved the score by 33%: tracking error dropped by about half and the robot got 12% lighter. What I like is what it chose. It didn't put the strongest motor everywhere; it used small, light actuators at the ab/ad and hip, and a stronger one only at the knee, where the load actually is. The biped had a harder job, walking at 0.7 m height with a 5 kg payload at 0.8 m/s, and over three runs the co-designed robot scored about 16% better than the baseline, with tracking error down around a quarter and more of the commanded speed actually reached (82% vs 71%). The biggest lesson for me was how much the controller matters. A design that looks bad with fixed gains can turn out to be the best one once the controller is tuned for it, which is why the bilevel search is worth the extra compute.
 
-Repeated over generations, the search distribution evolves toward regions of increasingly
-favorable fitness.
+![Baseline vs co-designed robots, drawn at the same scale](/images/projects/codesign-framework-for-legged-robots/baseline-vs-codesigned.png)
 
-
-Track 2: 
-
-
-A 2-DOF planar leg testbed for co-designing robot link lengths `[L1, L2]` against a torque/tracking
-cost, following De Vincenti, Kang & Coors (ICRA 2023). It couples two nested optimization loops:
-
-- **Inner loop:** a per-timestep QP (solved via OSQP) computes joint accelerations and torques
-  jointly for an operational-space PD task-tracking controller, simulated forward in MuJoCo.
-- **Outer loop:** LBFGS++ optimizes the link lengths against the accumulated cost (squared mean
-  actuator effort), using gradients from analytic KKT differentiation of the QP (an OptNet-style
-  implicit differentiation of the inner controller) plus finite-difference-verified dynamics
-  partials.
-
-The interesting part is the KKT sensitivity: instead of treating the inner-loop controller as a
-black box and finite-differencing through the whole simulation, the gradient of the outer cost
-with respect to the design variables is propagated analytically through the QP's optimality
-conditions.
+![Best score so far over generations, for the biped (three seeds) and the quadruped](/images/projects/codesign-framework-for-legged-robots/convergence.png)
