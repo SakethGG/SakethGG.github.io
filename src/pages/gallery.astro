@@ -1,0 +1,395 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { gallery, kindLabels, type GalleryKind } from '../data/gallery';
+import { getCollection } from 'astro:content';
+
+const projects = await getCollection('projects', ({ data }) => !data.draft);
+const titleOf = Object.fromEntries(projects.map((p) => [p.id, p.data.title]));
+
+const kinds = (Object.keys(kindLabels) as GalleryKind[]).filter((k) =>
+  gallery.some((g) => g.kind === k)
+);
+const count = (k: GalleryKind) => gallery.filter((g) => g.kind === k).length;
+---
+
+<BaseLayout
+  title="Gallery"
+  description="Build log in pictures: hardware, machining, CAD, simulation, and the sketches behind them."
+  image={gallery[0]?.video ? undefined : gallery[0]?.src}
+>
+  <header class="page-head">
+    <h1>Gallery</h1>
+    <p class="muted lede">
+      Photos from building, breaking, and fixing things: hardware, CAD,
+      simulation, and the sketches that come first. Each one links back to its write-up.
+    </p>
+  </header>
+
+  <div class="filters mono" role="group" aria-label="Filter by kind">
+    <button type="button" class="chip active" data-filter="all" aria-pressed="true">
+      All <span class="n">{gallery.length}</span>
+    </button>
+    {kinds.map((k) => (
+      <button type="button" class="chip" data-filter={k} aria-pressed="false">
+        {kindLabels[k]} <span class="n">{count(k)}</span>
+      </button>
+    ))}
+  </div>
+
+  <ul class="grid">
+    {gallery.map((g, i) => (
+      <li class="tile" data-kind={g.kind}>
+        <button
+          type="button"
+          class="open"
+          data-index={i}
+          aria-label={`Open: ${g.caption}`}
+        >
+          {g.video ? (
+            <>
+              <video src={`${g.src}#t=0.1`} muted playsinline preload="metadata" />
+              <span class="play" aria-hidden="true">▶</span>
+            </>
+          ) : (
+            <img src={g.src} alt={g.caption} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+          )}
+        </button>
+        <div class="cap">
+          <span class="kind mono">{kindLabels[g.kind]}</span>
+          <p>{g.caption}</p>
+          {g.project && titleOf[g.project] && (
+            <a class="plain proj mono" href={`/projects/${g.project}/`}>
+              {titleOf[g.project]} &rarr;
+            </a>
+          )}
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <dialog class="lightbox" aria-label="Image viewer">
+    <button type="button" class="lb-btn lb-close" aria-label="Close">✕</button>
+    <button type="button" class="lb-btn lb-prev" aria-label="Previous">‹</button>
+    <figure>
+      <div class="lb-media"></div>
+      <figcaption>
+        <span class="lb-cap"></span>
+        <a class="lb-link mono"></a>
+        <span class="lb-pos mono muted"></span>
+      </figcaption>
+    </figure>
+    <button type="button" class="lb-btn lb-next" aria-label="Next">›</button>
+  </dialog>
+
+  <script
+    is:inline
+    type="application/json"
+    id="gallery-data"
+    set:html={JSON.stringify(
+      gallery.map((g) => ({
+        src: g.src,
+        caption: g.caption,
+        video: !!g.video,
+        href: g.project && titleOf[g.project] ? `/projects/${g.project}/` : null,
+        project: g.project ? titleOf[g.project] ?? null : null,
+      }))
+    )}
+  />
+</BaseLayout>
+
+<script>
+  type Item = { src: string; caption: string; video: boolean; href: string | null; project: string | null };
+  const items: Item[] = JSON.parse(document.getElementById('gallery-data')!.textContent!);
+
+  // Filters
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+  const tiles = document.querySelectorAll<HTMLElement>('.tile');
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      const f = chip.dataset.filter!;
+      chips.forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle('active', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+      tiles.forEach((t) => (t.hidden = f !== 'all' && t.dataset.kind !== f));
+    })
+  );
+
+  // Lightbox
+  const dlg = document.querySelector<HTMLDialogElement>('.lightbox')!;
+  const media = dlg.querySelector<HTMLElement>('.lb-media')!;
+  const cap = dlg.querySelector<HTMLElement>('.lb-cap')!;
+  const link = dlg.querySelector<HTMLAnchorElement>('.lb-link')!;
+  const pos = dlg.querySelector<HTMLElement>('.lb-pos')!;
+  let current = 0;
+
+  // Step only through tiles visible under the active filter.
+  const visible = () =>
+    Array.from(tiles)
+      .filter((t) => !t.hidden)
+      .map((t) => Number(t.querySelector<HTMLElement>('.open')!.dataset.index));
+
+  function show(i: number) {
+    current = i;
+    const it = items[i];
+    media.replaceChildren();
+    if (it.video) {
+      const v = document.createElement('video');
+      Object.assign(v, { src: it.src, controls: true, autoplay: true, muted: true, playsInline: true, loop: true });
+      media.append(v);
+    } else {
+      const img = document.createElement('img');
+      img.src = it.src;
+      img.alt = it.caption;
+      media.append(img);
+    }
+    cap.textContent = it.caption;
+    link.hidden = !it.href;
+    if (it.href) {
+      link.href = it.href;
+      link.textContent = `Read: ${it.project} →`;
+    }
+    const v = visible();
+    pos.textContent = `${v.indexOf(i) + 1} / ${v.length}`;
+  }
+
+  function step(d: number) {
+    const v = visible();
+    const k = v.indexOf(current);
+    show(v[(k + d + v.length) % v.length]);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.open').forEach((b) =>
+    b.addEventListener('click', () => {
+      show(Number(b.dataset.index));
+      dlg.showModal();
+    })
+  );
+  dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+  dlg.querySelector('.lb-prev')!.addEventListener('click', () => step(-1));
+  dlg.querySelector('.lb-next')!.addEventListener('click', () => step(1));
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+  dlg.addEventListener('close', () => media.replaceChildren());
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+
+  // Swipe on touch screens
+  let x0: number | null = null;
+  dlg.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+  dlg.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+    x0 = null;
+  });
+</script>
+
+<style>
+  .page-head {
+    margin-bottom: 1.5rem;
+  }
+  .lede {
+    max-width: 40rem;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+  }
+  .chip {
+    font: inherit;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--fg);
+  }
+  .chip.active {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--bg);
+  }
+  .chip .n {
+    opacity: 0.6;
+    margin-left: 0.2rem;
+  }
+
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 3 18rem;
+    column-gap: 1.1rem;
+  }
+  .tile {
+    break-inside: avoid;
+    margin: 0 0 1.4rem;
+  }
+  .tile[hidden] {
+    display: none;
+  }
+  .open {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg-raised);
+    cursor: zoom-in;
+  }
+  .open img,
+  .open video {
+    width: 100%;
+    transition: transform 0.25s ease;
+  }
+  .open:hover img,
+  .open:hover video {
+    transform: scale(1.025);
+  }
+  .open:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .play {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: 3rem;
+    height: 3rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 1rem;
+    padding-left: 0.2rem;
+  }
+  .cap {
+    padding-top: 0.55rem;
+  }
+  .cap p {
+    margin: 0.15rem 0 0.2rem;
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  .kind {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  .proj {
+    text-decoration: none;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .proj:hover {
+    color: var(--accent);
+  }
+
+  .lightbox {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(8, 8, 9, 0.94);
+    color: #efeeec;
+  }
+  .lightbox[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lightbox::backdrop {
+    background: transparent;
+  }
+  .lightbox figure {
+    margin: 0;
+    max-width: min(92vw, 1400px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .lb-media :is(img, video) {
+    max-width: min(92vw, 1400px);
+    max-height: 80dvh;
+    width: auto;
+    border-radius: var(--radius);
+  }
+  .lightbox figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.3rem 1rem;
+    text-align: center;
+    font-size: 0.95rem;
+    padding: 0 1rem;
+  }
+  .lb-link {
+    font-size: 0.8rem;
+    color: #ff4b5c;
+  }
+  .lb-pos {
+    font-size: 0.75rem;
+    color: #9c9a97;
+  }
+  .lb-btn {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.08);
+    border: 0;
+    color: #fff;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .lb-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .lb-close {
+    top: 1rem;
+    right: 1rem;
+    font-size: 1rem;
+  }
+  .lb-prev {
+    left: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .lb-next {
+    right: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  @media (max-width: 640px) {
+    .lb-prev,
+    .lb-next {
+      top: auto;
+      bottom: 1rem;
+      translate: none;
+    }
+  }
+</style>
