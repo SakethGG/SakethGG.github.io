@@ -69,6 +69,12 @@ video {
   margin: 1.75em 0;
 }
 
+/* Plain sans-serif heading, for spots where the display serif feels too heavy. */
+.simple-heading {
+  font-family: var(--font-body);
+  letter-spacing: -0.01em;
+}
+
 ::selection {
   background: var(--selection);
 }
