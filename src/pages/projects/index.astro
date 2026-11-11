@@ -12,7 +12,9 @@ const all = (await getCollection('projects', ({ data }) => !data.draft)).sort(
 //   Side Projects        any other kind, status: active
 //   Completed & Paused   status: shipped, paused or archived
 const isActive = (p: (typeof all)[number]) => p.data.status === 'active';
-const featured = all.filter((p) => isActive(p) && p.data.kind === 'research');
+const featured = all
+  .filter((p) => isActive(p) && p.data.kind === 'research')
+  .sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity));
 const side = all.filter((p) => isActive(p) && p.data.kind !== 'research');
 const finished = all.filter((p) => !isActive(p));
 

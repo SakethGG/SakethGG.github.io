@@ -10,6 +10,7 @@ const projects = defineCollection({
       title: z.string(),
       kind: z.enum(['research', 'hardware', 'software']),
       featured: z.boolean().default(false),
+      order: z.number().optional(), // position within Current Research (lower comes first)
       status: z.enum(['active', 'paused', 'shipped', 'archived']),
       summary: z.string(),
       tags: z.array(z.string()).default([]),

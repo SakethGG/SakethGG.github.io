@@ -33,6 +33,12 @@ const p = (id: string, file: string) => `/images/projects/${id}/${file}`;
 
 export const gallery: GalleryItem[] = [
   {
+    src: p('scout-rovers-collaborative-mapping', 'cover.jpg'),
+    caption: 'Two of the scout rovers for collaborative mapping',
+    kind: 'hardware',
+    project: 'scout-rovers-collaborative-mapping',
+  },
+  {
     src: p('pocket-nc', 'pocket-nc-01.jpg'),
     caption: 'Pocket NC 5-axis desktop mill, set up and networked over mDNS',
     kind: 'hardware',
@@ -147,7 +153,7 @@ export const gallery: GalleryItem[] = [
     video: true,
   },
   {
-    src: p('cycloidal-drive-design', 'iisc-exploded.mp4'),
+    src: p('cycloidal-drive-design', 'iteration-2-exploded.mp4'),
     caption: 'Cycloidal drive, exploded: cycloid discs, eccentric cam, output pins and bearings',
     kind: 'cad',
     project: 'cycloidal-drive-design',
@@ -155,7 +161,7 @@ export const gallery: GalleryItem[] = [
   },
   {
     src: p('cycloidal-drive-design', 'cover.jpg'),
-    caption: 'Cycloidal drive (IISc version): twin cycloid discs over the output pins',
+    caption: 'Cycloidal drive (second iteration): twin cycloid discs over the output pins',
     kind: 'cad',
     project: 'cycloidal-drive-design',
   },
