@@ -7,66 +7,96 @@ const all = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 
-const current = all.filter((p) => p.data.category === 'current');
-const side = all.filter((p) => p.data.category === 'side');
-const archive = all.filter((p) => p.data.category === 'archive');
+// Sections are derived from each project's `kind` and `status`:
+//   Current Research     kind: research, status: active
+//   Side Projects        any other kind, status: active
+//   Completed & Paused   status: shipped, paused or archived
+const isActive = (p: (typeof all)[number]) => p.data.status === 'active';
+const featured = all
+  .filter((p) => isActive(p) && p.data.kind === 'research')
+  .sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity));
+const side = all.filter((p) => isActive(p) && p.data.kind !== 'research');
+const finished = all.filter((p) => !isActive(p));
 
-const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
-const statusLabel = (s: string) => (s === 'shipped' ? 'completed' : s);
+const kindLabel = { research: 'Research', hardware: 'Hardware', software: 'Software' };
+const sections = [{ title: 'Completed & Paused Projects', items: finished }];
+
 ---
 
 <BaseLayout
   title="Projects & Research"
-  description="Current research, side projects, and an archive of paused or older work."
+  description="Everything I've built: research, hardware, and software, newest first."
 >
   <header class="page-head">
     <h1>Projects <span class="amp">&amp;</span> Research</h1>
     <p class="muted">
-      Current research, side projects, and an archive of older or paused work.
+      Everything I've built, newest first: research, hardware, and the tools I make along the way.
     </p>
   </header>
 
-  <section>
-    <h2>Current Research</h2>
-    {current.length === 0 && <p class="muted">Nothing here yet.</p>}
-    {current.map((p) => (
-      <EntryCard
-        href={`/projects/${p.id}/`}
-        title={p.data.title}
-        meta={`${fmt(p.data.date)} · ${statusLabel(p.data.status)}`}
-        summary={p.data.summary}
-        tags={p.data.tags}
-        image={p.data.cover}
-      />
-    ))}
-  </section>
+  {featured.length > 0 && (
+    <section class="selected">
+      <h2 class="label mono">Current Research</h2>
+      <div class="sel-grid">
+        {featured.map((p) => (
+          <a class="plain sel" href={`/projects/${p.id}/`}>
+            {p.data.cover && <img src={p.data.cover} alt="" loading="lazy" />}
+            <div class="sel-body">
+              <p class="sel-meta mono">{kindLabel[p.data.kind]}</p>
+              <h3>{p.data.title}</h3>
+              <p class="muted sel-sum">{p.data.summary}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
 
-  <section>
-    <h2>Side Projects</h2>
-    {side.length === 0 && <p class="muted">Nothing here yet.</p>}
-    {side.map((p) => (
-      <EntryCard
-        href={`/projects/${p.id}/`}
-        title={p.data.title}
-        meta={`${fmt(p.data.date)} · ${statusLabel(p.data.status)}`}
-        summary={p.data.summary}
-        tags={p.data.tags}
-        image={p.data.cover}
-      />
-    ))}
-  </section>
+  {side.length > 0 && (
+    <section class="index">
+      <h2 class="label mono">Side Projects</h2>
+      <div class="cards">
+        {side.map((p) => (
+          <EntryCard
+            href={`/projects/${p.id}/`}
+            title={p.data.title}
+            summary={p.data.summary}
+            tags={p.data.tags}
+            image={p.data.cover}
+          />
+        ))}
+      </div>
+    </section>
+  )}
 
-  <section>
-    <a class="plain archive-link" href="/projects/archive/">
-      <h2>Archive <span class="muted mono archive-count">{archive.length}</span></h2>
-      <p class="muted small">Older or paused work, kept here so the front stays uncluttered.</p>
-    </a>
-  </section>
+  {sections.map(({ title, items }) => items.length > 0 && (
+    <section class="index">
+      <h2 class="label mono">{title}</h2>
+      <ul class="rows">
+        {items.map((p) => (
+          <li class="row">
+            <a class="plain row-link" href={`/projects/${p.id}/`}>
+              {p.data.cover ? (
+                <img class="thumb" src={p.data.cover} alt="" loading="lazy" />
+              ) : (
+                <span class="thumb thumb-empty mono" aria-hidden="true">{p.data.title.charAt(0)}</span>
+              )}
+              <span class="row-main">
+                <span class="row-title">{p.data.title}</span>
+                <span class="row-sum muted">{p.data.summary}</span>
+              </span>
+              <span class="row-kind mono">{kindLabel[p.data.kind]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
 </BaseLayout>
 
 <style>
   .page-head {
-    margin-bottom: 2rem;
+    margin-bottom: 2.5rem;
   }
   .amp {
     font-family: Georgia, 'Times New Roman', serif;
@@ -74,28 +104,152 @@ const statusLabel = (s: string) => (s === 'shipped' ? 'completed' : s);
     font-weight: 400;
     color: var(--accent);
   }
-  .small {
-    font-size: 0.85rem;
-    margin-top: -0.5rem;
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 0 0 1rem;
   }
-  .archive-link {
-    display: block;
-    padding: 1.1rem 1.2rem;
+
+  /* Current Research */
+  .selected {
+    margin-bottom: 3.5rem;
+  }
+  .sel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+    gap: 1rem;
+  }
+  .sel {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
     border: 1px solid var(--border);
     border-radius: var(--radius);
+    overflow: hidden;
     transition: border-color 0.15s ease;
   }
-  .archive-link:hover {
+  .sel:hover {
     border-color: var(--accent);
   }
-  .archive-link:hover h2 {
+  .sel img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--bg-raised);
+    border-bottom: 1px solid var(--border);
+  }
+  .sel-body {
+    padding: 0.85rem 1rem 1rem;
+  }
+  .sel-meta {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin: 0 0 0.4rem;
+  }
+  .sel h3 {
+    font-size: 1.02rem;
+    margin: 0 0 0.35rem;
+  }
+  .sel:hover h3 {
     color: var(--accent);
   }
-  .archive-link h2 {
-    margin: 0 0 0.3rem;
+  .sel-sum {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Index */
+  .index {
+    margin-bottom: 3rem;
+  }
+  .cards {
+    border-top: 1px solid var(--border);
+  }
+
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+  .row + .row {
+    border-top: 1px dashed var(--border);
+  }
+  .row-link {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr 5.5rem;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    text-decoration: none;
+  }
+  .thumb {
+    width: 4.5rem;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-raised);
+  }
+  .thumb-empty {
+    display: grid;
+    place-items: center;
+    font-size: 1.1rem;
+    color: var(--muted);
+  }
+  .row-main {
+    min-width: 0;
+  }
+  .row-title {
+    display: block;
+    font-weight: 600;
     transition: color 0.15s ease;
   }
-  .archive-count {
-    font-size: 0.85rem;
+  .row-link:hover .row-title {
+    color: var(--accent);
+  }
+  .row-sum {
+    display: block;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .row-kind {
+    font-size: 0.74rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  @media (max-width: 640px) {
+    .row-link {
+      grid-template-columns: 4rem 1fr;
+      align-items: start;
+      gap: 0.85rem;
+    }
+    .thumb {
+      width: 4rem;
+    }
+    .row-kind {
+      display: none;
+    }
+    .row-sum {
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
   }
 </style>

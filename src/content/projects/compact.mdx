@@ -1,15 +1,36 @@
 ---
 title: "COMPAct"
-category: archive
-status: archived
-summary: "SAMPLE ENTRY: replace with your real summary. An early compliant-actuator project, now paused."
-tags: ["actuators"]
-date: 2025-09-01
-links: []
+kind: research
+status: shipped
+summary: "An actuator design framework that finds the best planetary gearbox for a given motor and writes it straight into a 3D-printable CAD model. I designed the actuators in Onshape and built the CAD automation."
+tags: ["actuators", "gearboxes", "optimization", "cad", "onshape"]
+date: 2026-03-11
+updated: 2026-06-01
+cover: "/images/projects/compact/sspg-actuator.png"
+links:
+  - { label: "GitHub", url: "https://github.com/singhaman1750/COMPAct" }
+  - { label: "Paper (arXiv)", url: "https://arxiv.org/abs/2510.07197" }
 ---
 
-import Placeholder from '../../components/PlaceholderNote.astro';
+COMPAct is an actuator design framework. You give it a motor and a gear ratio, and it searches for the planetary gearbox (number of teeth, module, number of planets, face widths) that keeps the actuator light and narrow while keeping the efficiency high. Then it writes those numbers straight into a parametric CAD model, so the actuator is ready to 3D print without redrawing anything. It started with four gearbox types (single-stage, compound, Wolfrom and double-stage planetary), now covers 15 types and 33 motors, and two of the printed actuators were built and tested: the single-stage one reached 60–80% efficiency with 0.59° of backlash, and the compound one 60% efficiency with 2.6° of backlash.
 
-<Placeholder />
+![How COMPAct works: motor, gear ratio and gearbox type go in, the optimizer picks the gearbox parameters, and a parametric CAD model comes out ready to print (figure from the COMPAct repository)](/images/projects/compact/overview.png)
 
-Longer write-up goes here.
+My part was the CAD side. I designed the parametric actuators in Onshape (single-stage, Wolfrom and double-stage), models that rebuild themselves from the gearbox and motor numbers the optimizer picks, and built an [Onshape toolkit](/projects/onshape-toolkit/) for CAD automation. It turns an optimization result into an equations file the Onshape model reads, so a single command (`--onshape`) pushes a new design into a cloud CAD model instead of opening SolidWorks and rebuilding by hand. I also added the double-stage (DSPG) design files and its Onshape support, updated the compound and Wolfrom gearbox code to match, and wrote the README sections on using the Onshape models. It was a good lesson in how much time disappears between "the optimizer found a design" and "I have a part I can print", and how much of that gap can be automated away.
+
+<div class="figure-row">
+  <figure>
+    <img src="/images/projects/compact/sspg-square.png" alt="Single-stage planetary (SSPG) actuator in Onshape" loading="lazy" />
+    <figcaption>Single-stage (SSPG)</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/projects/compact/wpg-actuator.png" alt="Wolfrom planetary (WPG) actuator in Onshape" loading="lazy" />
+    <figcaption>Wolfrom (WPG)</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/projects/compact/dspg-actuator.png" alt="Double-stage planetary (DSPG) actuator in Onshape" loading="lazy" />
+    <figcaption>Double-stage (DSPG)</figcaption>
+  </figure>
+</div>
+
+<p class="figure-note">Parametric actuator models in Onshape. Each one resizes its gears, housing and output flange from the gearbox and motor parameters COMPAct picks.</p>
