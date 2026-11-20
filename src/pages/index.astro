@@ -52,6 +52,26 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
     </div>
   </section>
 
+  <section class="pubs">
+    <h2 class="doorway-title mono">Publications</h2>
+    <ul class="pub-list">
+      {publications.map((p) => (
+        <li class="pub">
+          {p.image && <img class="pub-thumb" src={p.image} alt="" loading="lazy" />}
+          <div class="pub-text">
+            {p.link ? (
+              <a class="plain" href={p.link} target="_blank" rel="noopener noreferrer">{p.title}</a>
+            ) : (
+              <span>{p.title}</span>
+            )}
+            <p class="muted small">{p.authors}, {p.venue}, {p.year}</p>
+            <p class="pub-status mono small">{p.status.replace('-', ' ')}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
   {workbench.length > 0 && (
     <section class="workbench">
       <h2 class="doorway-title mono">On the workbench</h2>
@@ -65,26 +85,6 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
       </a>
     </section>
   )}
-
-  <section class="pubs">
-    <h2 class="doorway-title mono">Publications</h2>
-    <ul class="pub-list">
-      {publications.map((p) => (
-        <li class="pub">
-          {p.image && <img class="pub-thumb" src={p.image} alt="" loading="lazy" />}
-          <div class="pub-text">
-            {p.link ? (
-              <a class="plain" href={p.link}>{p.title}</a>
-            ) : (
-              <span>{p.title}</span>
-            )}
-            <p class="muted small">{p.authors}, {p.venue}, {p.year}</p>
-            <p class="pub-status mono small">{p.status.replace('-', ' ')}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
-  </section>
 
   <nav class="jump" aria-label="Sections">
     <a class="plain" href="/projects/">Projects &amp; Research</a>
