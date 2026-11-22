@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Helvetica, Arial, sans-serif">
+  <rect width="960" height="540" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#121212"/>
+    </marker>
+  </defs>
+  <text x="48" y="66" font-size="26" font-weight="700" fill="#121212">Inverse actuator model</text>
+  <text x="48" y="96" font-size="16" fill="#666">desired output torque → motor command that actually delivers it</text>
+
+  <!-- inputs -->
+  <rect x="48" y="200" width="170" height="64" rx="10" fill="#f7f6f4" stroke="#121212"/>
+  <text x="133" y="228" font-size="17" text-anchor="middle" fill="#121212">τ desired</text>
+  <text x="133" y="250" font-size="13" text-anchor="middle" fill="#666">output torque</text>
+  <rect x="48" y="300" width="170" height="64" rx="10" fill="#f7f6f4" stroke="#121212"/>
+  <text x="133" y="328" font-size="17" text-anchor="middle" fill="#121212">ω, (T)</text>
+  <text x="133" y="350" font-size="13" text-anchor="middle" fill="#666">speed, temperature</text>
+
+  <!-- three branches -->
+  <rect x="330" y="150" width="260" height="62" rx="10" fill="#ffffff" stroke="#121212"/>
+  <text x="460" y="178" font-size="16" text-anchor="middle" fill="#121212">ideal term  τ / N</text>
+  <text x="460" y="198" font-size="12" text-anchor="middle" fill="#666">gear ratio only</text>
+  <rect x="330" y="252" width="260" height="62" rx="10" fill="#ffffff" stroke="#121212"/>
+  <text x="460" y="280" font-size="16" text-anchor="middle" fill="#121212">friction physics</text>
+  <text x="460" y="300" font-size="12" text-anchor="middle" fill="#666">Coulomb · viscous · Stribeck, per direction</text>
+  <rect x="330" y="354" width="260" height="62" rx="10" fill="#ffffff" stroke="#d90429" stroke-width="2"/>
+  <text x="460" y="382" font-size="16" text-anchor="middle" fill="#d90429">bounded MLP residual</text>
+  <text x="460" y="402" font-size="12" text-anchor="middle" fill="#666">learned from dyno data</text>
+
+  <g stroke="#121212" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M218 232 C 270 232, 280 181, 328 181"/>
+    <path d="M218 232 C 270 232, 280 283, 328 283"/>
+    <path d="M218 332 C 270 332, 280 283, 328 283"/>
+    <path d="M218 332 C 270 332, 280 385, 328 385"/>
+    <path d="M590 181 C 640 181, 640 283, 676 283"/>
+    <path d="M590 283 L 676 283"/>
+    <path d="M590 385 C 640 385, 640 283, 676 283"/>
+    <path d="M740 283 L 778 283"/>
+  </g>
+
+  <!-- sum -->
+  <circle cx="708" cy="283" r="30" fill="#ffffff" stroke="#121212" stroke-width="1.5"/>
+  <text x="708" y="292" font-size="28" text-anchor="middle" fill="#121212">+</text>
+
+  <!-- output -->
+  <rect x="780" y="243" width="140" height="80" rx="10" fill="#d90429"/>
+  <text x="850" y="278" font-size="17" text-anchor="middle" fill="#ffffff">motor</text>
+  <text x="850" y="300" font-size="17" text-anchor="middle" fill="#ffffff">command</text>
+
+  <!-- footer stat -->
+  <line x1="48" y1="460" x2="912" y2="460" stroke="#e2e0dc"/>
+  <text x="48" y="498" font-size="15" fill="#121212">VT8020 test set: <tspan font-weight="700" fill="#d90429">0.88 %</tspan> RMS error vs <tspan font-weight="700">5.28 %</tspan> for the ideal model (% of rated torque)</text>
+</svg>
