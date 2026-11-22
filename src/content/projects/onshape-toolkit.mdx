@@ -2,15 +2,59 @@
 title: "Onshape Toolkit"
 kind: software
 status: shipped
-summary: "A Python toolkit for programmatic control of Onshape CAD models: reading and updating parametric variables through the Onshape REST API instead of clicking through menus."
+summary: "A small standalone Python library that pushes variables from a text file straight into an Onshape CAD model. A lightweight alternative for people who only need that one feature from the larger onshape-robotics-toolkit, which I also contributed to."
 tags: ["cad", "automation", "python", "tooling"]
 date: 2026-02-27
 links:
   - { label: "GitHub", url: "https://github.com/SakethGG/Onshape_Toolkit" }
+  - { label: "neurobionics/onshape-robotics-toolkit", url: "https://github.com/neurobionics/onshape-robotics-toolkit" }
 ---
 
-Built while working on actuator and mechanism design, where manually updating link lengths across
-dozens of configurations wasn't sustainable. This toolkit treats an Onshape CAD model as a
-programmable object: authenticate over HMAC-SHA256, traverse documents and Variable Studios, and
-read or push type-aware variable updates (`LENGTH`, `ANGLE`, `NUMBER`) straight from Python, turning
-a parametric sweep into a script instead of an afternoon of clicking.
+I built this while working on actuator and mechanism design, where manually updating link lengths
+and gear parameters across dozens of configurations wasn't sustainable. The workflow I wanted was
+simple: keep the design variables in a text file (or generate them from an optimizer), run one
+command, and watch the CAD model update.
+
+## Why a separate library
+
+I also contributed to the Neurobionics Lab's
+[onshape-robotics-toolkit](https://github.com/neurobionics/onshape-robotics-toolkit), a full
+library for working with Onshape robot models. It does a lot more than this, and it's a much bigger
+dependency. Many people just want to change a few variables in a Variable Studio from Python.
+Onshape Toolkit is that one feature on its own: a few small modules, no robotics stack, and easy to
+read in one sitting.
+
+## What it does
+
+- Authenticates with the Onshape REST API (v9) using HMAC-SHA256 signed requests.
+- Reads a Variable Studio's variables: names, types and expressions.
+- Parses a plain text file of variables and pushes them to the CAD model in one call.
+- Handles types automatically: angles become `ANGLE`, integer counts such as gear tooth numbers
+  become `NUMBER`, and everything else becomes `LENGTH`, with `mm` added when no unit is given.
+
+A variable file is just name–value pairs:
+
+```text
+"Ns"= 24
+"Np"= 42
+"Nr"= 108
+"module"= 0.6
+"num_planet"= 3
+"pressure_angle"= 20.0deg
+```
+
+Pushing it to a model:
+
+```python
+from onshape_toolkit.client import Client, Document
+from onshape_toolkit.variables import parse_variable_file
+
+client = Client(env=".env")
+doc = Document.from_url("https://cad.onshape.com/documents/<did>/w/<wid>/e/<eid>")
+
+variables = parse_variable_file("data/sspg_equations.txt")
+client.set_variables(doc.did, doc.wid, doc.eid, variables)
+```
+
+This turns a parametric sweep or an optimization loop into a script instead of an afternoon of
+clicking.
