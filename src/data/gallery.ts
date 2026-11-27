@@ -33,6 +33,22 @@ const p = (id: string, file: string) => `/images/projects/${id}/${file}`;
 
 export const gallery: GalleryItem[] = [
   {
+    src: '/images/gallery/printed-arm-links.jpg',
+    caption: '3D-printed arm parts I printed a long time ago; now planning to machine them for better strength and load bearing',
+    kind: 'hardware',
+    project: 'tstm-1-5-ytb',
+  },
+  {
+    src: '/images/gallery/actuators-02.jpg',
+    caption: 'Actuators from above: output flanges, crossed-roller bearings and the planetary stage',
+    kind: 'hardware',
+  },
+  {
+    src: '/images/gallery/actuator-printed-housing.jpg',
+    caption: '3D-printed actuator housing, wired up',
+    kind: 'hardware',
+  },
+  {
     src: p('scout-rovers-collaborative-mapping', 'cover.jpg'),
     caption: 'Two of the scout rovers for collaborative mapping',
     kind: 'hardware',
@@ -213,5 +229,35 @@ export const gallery: GalleryItem[] = [
     caption: 'Frame put back together with off-the-shelf fasteners',
     kind: 'hardware',
     project: '3d-printer-revival',
+  },
+  {
+    src: '/images/gallery/actuators-01.jpg',
+    caption: 'Machined aluminium actuators on the bench',
+    kind: 'hardware',
+  },
+  {
+    src: '/images/gallery/actuators-03.jpg',
+    caption: 'Two geared actuators next to a pancake-style actuator',
+    kind: 'hardware',
+  },
+  {
+    src: '/images/gallery/actuator-hollow-output.jpg',
+    caption: 'Actuator with a hollow output and the sun gear visible through the bore',
+    kind: 'hardware',
+  },
+  {
+    src: '/images/gallery/actuator-output-flange.jpg',
+    caption: 'Output flange and bearing on a machined actuator housing',
+    kind: 'hardware',
+  },
+  {
+    src: '/images/gallery/actuator-pancake.jpg',
+    caption: 'Low-profile pancake actuator, output side',
+    kind: 'hardware',
+  },
+  {
+    src: '/images/gallery/motor-mount-plate.jpg',
+    caption: 'Outrunner motor with a machined aluminium mounting plate',
+    kind: 'hardware',
   },
 ];
