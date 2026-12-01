@@ -33,6 +33,56 @@ const p = (id: string, file: string) => `/images/projects/${id}/${file}`;
 
 export const gallery: GalleryItem[] = [
   {
+    src: p('actuator-testbench', 'arm-swing-1.mp4'),
+    caption: 'Swinging an arm on the actuator testbench',
+    kind: 'hardware',
+    project: 'actuator-testbench',
+    video: true,
+  },
+  {
+    src: p('actuator-testbench', 'gearboxes-side-by-side.jpg'),
+    caption: 'The two 14:1 test gearboxes, printed and assembled',
+    kind: 'hardware',
+    project: 'actuator-testbench',
+  },
+  {
+    src: p('actuator-testbench', 'horizontal-rig.jpg'),
+    caption: 'Actuator testbench on its extrusion frame, with load cell and electronics',
+    kind: 'hardware',
+    project: 'actuator-testbench',
+  },
+  {
+    src: p('actuator-testbench', 'gearboxes-top-view.jpg'),
+    caption: 'Top view of the two test gearboxes',
+    kind: 'hardware',
+    project: 'actuator-testbench',
+  },
+  {
+    src: p('actuator-testbench', 'arm-swing-2.mp4'),
+    caption: 'Arm swing on the actuator testbench, second run',
+    kind: 'hardware',
+    project: 'actuator-testbench',
+    video: true,
+  },
+  {
+    src: p('actuator-testbench', 'vertical-mount.jpg'),
+    caption: 'Actuator on a vertical aluminium mounting plate, with driver electronics',
+    kind: 'hardware',
+    project: 'actuator-testbench',
+  },
+  {
+    src: p('actuator-testbench', 'gearbox-a.jpg'),
+    caption: 'Test gearbox with a dark printed motor cage',
+    kind: 'hardware',
+    project: 'actuator-testbench',
+  },
+  {
+    src: p('actuator-testbench', 'gearbox-b.jpg'),
+    caption: 'Test gearbox with a white printed housing',
+    kind: 'hardware',
+    project: 'actuator-testbench',
+  },
+  {
     src: '/images/gallery/printed-arm-links.jpg',
     caption: '3D-printed arm parts I printed a long time ago; now planning to machine them for better strength and load bearing',
     kind: 'hardware',
