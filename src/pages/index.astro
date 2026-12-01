@@ -53,7 +53,9 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
   </section>
 
   <section class="pubs">
-    <h2 class="doorway-title mono">Publications</h2>
+    <h2 class="doorway-title mono">
+      <a class="plain title-link" href="/publications/">Publications &rarr;</a>
+    </h2>
     <ul class="pub-list">
       {publications.map((p) => (
         <li class="pub">
@@ -88,6 +90,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
 
   <nav class="jump" aria-label="Sections">
     <a class="plain" href="/projects/">Projects &amp; Research</a>
+    <a class="plain" href="/publications/">Publications</a>
     <a class="plain" href="/gallery/">Gallery</a>
     <a class="plain" href="/notes/">Notes</a>
     <a class="plain" href="/essays/">Essays</a>
@@ -168,6 +171,16 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
     letter-spacing: 0.08em;
     color: var(--muted);
     margin-bottom: 1rem;
+  }
+  .title-link {
+    text-decoration: underline;
+    text-decoration-color: var(--fg);
+    text-underline-offset: 0.2em;
+    font-size: 1.05rem;
+    color: var(--accent);
+  }
+  .title-link:hover {
+    color: var(--fg);
   }
   .doorway-grid {
     display: grid;
