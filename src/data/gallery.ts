@@ -33,6 +33,25 @@ const p = (id: string, file: string) => `/images/projects/${id}/${file}`;
 
 export const gallery: GalleryItem[] = [
   {
+    src: p('tstm-1-5-ytb', 'driver-pcb-layout.png'),
+    caption: 'FOC stepper driver PCB for T.S.T.M-1.5-Y.T.B, board layout',
+    kind: 'cad',
+    project: 'tstm-1-5-ytb',
+  },
+  {
+    src: p('tstm-1-5-ytb', 'driver-pcb-top.png'),
+    caption: 'FOC stepper driver PCB render, top side',
+    kind: 'cad',
+    project: 'tstm-1-5-ytb',
+    featured: true,
+  },
+  {
+    src: p('tstm-1-5-ytb', 'driver-pcb-bottom.png'),
+    caption: 'FOC stepper driver PCB render, bottom side',
+    kind: 'cad',
+    project: 'tstm-1-5-ytb',
+  },
+  {
     src: p('actuator-testbench', 'arm-swing-1.mp4'),
     caption: 'Swinging an arm on the actuator testbench',
     kind: 'hardware',

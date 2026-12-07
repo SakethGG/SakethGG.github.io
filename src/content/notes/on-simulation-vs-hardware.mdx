@@ -3,13 +3,15 @@ title: "Simulation lies to you slowly"
 date: 2026-08-05
 evergreen: false
 tags: ["robotics", "random"]
-summary: "SAMPLE ENTRY: a dated note, a snapshot of what I thought on this date."
+summary: "Simulation rarely fails all at once. It drifts away from reality one small assumption at a time, and you only notice when the hardware disagrees."
 ---
 
-import Placeholder from '../../components/PlaceholderNote.astro';
+Simulation doesn't lie to you all at once. It lies to you slowly, one small assumption at a time. The joint has no friction, the gearbox has no backlash, the motor delivers exactly the torque you command, the ground is perfectly flat and the contact is perfectly rigid. Each of these on its own seems harmless, and the controller looks great in sim. Then you put it on the real robot and it chatters, overshoots or just falls over.
 
-<Placeholder />
+The problem is not that the simulator is wrong. Every model is wrong; that is the point of a model. The problem is that the errors pile up quietly, and you stop questioning them because the plots look clean. I have tuned gains in simulation that worked perfectly, only to find the real actuator saturating because I never modelled the current limit, or the encoder had a delay I didn't account for. None of these show up until there is a physical thing in front of you.
 
-This is a **dated** note: a snapshot of what you thought on a specific day.
-Unlike the evergreen note above, you wouldn't edit this later; you'd write a
-new note instead, and maybe link back to this one.
+What I try to do now is get to hardware as early as possible, even if it is a rough prototype on the bench. Measure the actual friction, the actual backlash, the actual latency, and feed those numbers back into the model. The simulation is a tool to think with, not a substitute for testing. The faster you close the loop between the two, the less time it has to lie to you.
+
+---
+
+*Note: this is not complete. I will come back to it later.*

@@ -3,16 +3,15 @@ title: "Why contact is the hard part"
 date: 2026-07-20
 evergreen: true
 tags: ["control-theory", "robotics"]
-summary: "SAMPLE ENTRY: a loose note on why contact dynamics, not the legs themselves, are the real bottleneck in legged locomotion."
+summary: "A loose note on why contact dynamics, not the legs themselves, are the real bottleneck in legged locomotion."
 ---
 
-import Placeholder from '../../components/PlaceholderNote.astro';
+When people think about legged robots, they usually think the hard part is the legs: the actuators, the linkages, the kinematics. Those are hard, but they are well understood. The part that actually makes legged locomotion difficult is contact: the moment a foot hits the ground, and everything that happens while it stays there.
 
-<Placeholder />
+Contact is discontinuous. A foot is either touching the ground or it isn't, and the dynamics of the whole robot change completely between those two states. In the air, the leg is a free swinging chain. On the ground, it is a constraint that can push but not pull, and it can slip if the tangential force gets too large relative to the normal force. Controllers and optimizers love smooth, continuous problems, and contact gives them the exact opposite: impacts, sudden switches and inequality constraints that can flip on and off every few milliseconds.
 
-This is an **evergreen** note: the idea is you revise it as your thinking changes,
-rather than writing a new dated post each time. Good candidates: recurring
-opinions, working definitions, things you keep re-explaining to people.
+On top of that, the real ground is never what the model assumes. It is soft, uneven, slippery or all three, and the foot itself deforms. This is why so much of modern legged control, from MPC with contact schedules to reinforcement learning with randomized terrain, is really about handling contact well rather than moving the legs well. Get the contact right and the rest follows; get it wrong and no amount of leg design will save you.
 
-Replace this with a real half-formed thought. It doesn't need to be polished;
-that's what Essays are for.
+---
+
+*Note: this is not complete. I will come back to it later.*

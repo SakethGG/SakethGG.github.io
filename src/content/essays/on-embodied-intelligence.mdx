@@ -1,20 +1,17 @@
 ---
 title: "Why embodiment is the part AI keeps skipping"
 date: 2026-07-01
-summary: "SAMPLE ENTRY: a longer-form argument, replace with a real essay when you have one."
+summary: "AI has become remarkably good at language and reasoning, but intelligence that has to act in the physical world is a different and much harder problem."
 tags: ["ai", "robotics"]
 category: technical
 ---
 
-import Placeholder from '../../components/PlaceholderNote.astro';
+AI has become remarkably good at things that live entirely in text and pixels. It can write code, summarize papers and reason through problems in ways that would have seemed impossible a few years ago. But ask it to reliably pick up an unfamiliar object, open a stiff door or walk across a slippery floor, and things fall apart quickly. The intelligence we have built so far is mostly disembodied: it has never had to deal with a body, with physics, or with consequences that can't be undone with a new prompt.
 
-<Placeholder />
+Embodiment is hard because the physical world doesn't give you clean data or second chances. Sensors are noisy, actuators have limits, and every action changes the state of the world in ways you can't fully predict. A language model can be wrong and simply try again. A robot that misjudges a grasp drops the object; a legged robot that misjudges a step falls over and might break something. There is also no internet-scale dataset of physical interaction to train on in the way there is for text. Every data point has to be collected by a real machine, in real time, and it is slow and expensive.
 
-This is where a real essay goes: a sustained argument, not a loose thought.
-Essays are meant to be rare and polished; if you're posting one a week, it's
-probably a Note instead.
+I think this is the part AI keeps skipping, not because people don't care about it, but because it is so much harder to scale. Progress in embodied intelligence will need better hardware, better actuators and better models of contact and dynamics, alongside better learning methods. The body is not just a container for the brain; how it is built shapes what kind of intelligence is even possible. That is the gap I find most interesting, and it is a big part of why I work on robots.
 
-## A subheading
+---
 
-Essays can use full MDX: headings, blockquotes, code, images, and embedded
-video all work here.
+*Note: this is not complete. I will come back to it later.*
