@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PixelWalkers from '../components/PixelWalkers.astro';
 import { getCollection } from 'astro:content';
 import { publications } from '../data/publications';
 import { gallery } from '../data/gallery';
@@ -20,7 +19,6 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
 ---
 
 <BaseLayout title="closed loop" wide={false}>
-  <PixelWalkers />
   <section class="intro">
     <img class="avatar" src="/images/saketh.png" alt="Saketh Vegesna" width="280" height="280" />
     <div class="intro-text">
