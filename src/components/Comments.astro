@@ -1,0 +1,66 @@
+---
+// Cusdis comment thread (https://github.com/djyde/cusdis). Readers can comment
+// with any name (or "Anonymous"); comments appear after approval in the dashboard.
+interface Props {
+  pageId: string;
+  title: string;
+}
+
+const { pageId, title } = Astro.props;
+
+// From the Cusdis dashboard → your website → "Embed Code".
+const APP_ID = 'REPLACE_WITH_CUSDIS_APP_ID';
+// Change this if you self-host Cusdis.
+const HOST = 'https://cusdis.com';
+
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<section class="comments" aria-labelledby="comments-heading">
+  <h2 id="comments-heading">Comments</h2>
+  <p class="muted comments-note">
+    Questions and thoughts welcome. Use your name or just write "Anonymous". Comments show up once I've approved them.
+  </p>
+  <div
+    id="cusdis_thread"
+    data-host={HOST}
+    data-app-id={APP_ID}
+    data-page-id={pageId}
+    data-page-url={pageUrl}
+    data-page-title={title}
+    data-theme="light"
+  ></div>
+</section>
+
+<script is:inline define:vars={{ HOST }}>
+  // Match the site's light/dark toggle, both on load and when it changes.
+  const thread = document.getElementById('cusdis_thread');
+  const current = () =>
+    document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  thread.dataset.theme = current();
+
+  new MutationObserver(() => {
+    window.CUSDIS?.setTheme?.(current());
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  const s = document.createElement('script');
+  s.src = `${HOST}/js/cusdis.es.js`;
+  s.async = true;
+  s.defer = true;
+  document.body.appendChild(s);
+</script>
+
+<style>
+  .comments {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .comments h2 {
+    margin-top: 0;
+  }
+  .comments-note {
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+</style>
