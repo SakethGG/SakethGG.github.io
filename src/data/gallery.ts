@@ -119,7 +119,7 @@ export const gallery: GalleryItem[] = [
   },
   {
     src: p('scout-rovers-collaborative-mapping', 'cover.jpg'),
-    caption: 'Two of the scout rovers for collaborative mapping',
+    caption: 'Three of the scout rovers for collaborative mapping',
     kind: 'hardware',
     project: 'scout-rovers-collaborative-mapping',
   },
